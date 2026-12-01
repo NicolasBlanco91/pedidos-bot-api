@@ -61,3 +61,14 @@ async def test_missing_field_is_rejected(client):
     response = await client.post("/webhook/messages", json=payload)
 
     assert response.status_code == 422
+
+
+async def test_conversation_history_and_list(client):
+    await client.post("/webhook/messages", json=message("wamid.1", "Hola"))
+
+    detail = await client.get(f"/conversations/{PHONE}")
+    listing = await client.get("/conversations", params={"phone": PHONE})
+
+    assert [m["direction"] for m in detail.json()["messages"]] == ["in", "out"]
+    assert listing.json() == [{"phone": PHONE, "name": "Juan", "updated_at": detail.json()["updated_at"]}]
+    assert (await client.get("/conversations/999")).status_code == 404

@@ -1,6 +1,9 @@
 from datetime import datetime
+from typing import Literal
 
 from pydantic import BaseModel, Field
+
+Status = Literal["pendiente", "confirmado", "entregado", "cancelado"]
 
 
 class IncomingMessage(BaseModel):
@@ -19,3 +22,45 @@ class WebhookResponse(BaseModel):
     intent: str
     # None only if a duplicate arrives while the original is still being processed.
     reply: str | None
+
+
+class StatusChange(BaseModel):
+    status: Status
+    at: datetime
+
+
+class Order(BaseModel):
+    id: str
+    phone: str
+    name: str | None
+    text: str
+    status: Status
+    history: list[StatusChange]
+    created_at: datetime
+
+    @classmethod
+    def from_doc(cls, doc: dict) -> "Order":
+        # Mongo's ObjectId is not JSON, so the API exposes it as a string "id".
+        return cls(id=str(doc["_id"]), **doc)
+
+
+class StatusUpdate(BaseModel):
+    status: Status
+
+
+class Message(BaseModel):
+    message_id: str
+    direction: Literal["in", "out"]
+    text: str
+    intent: str
+    at: datetime
+
+
+class ConversationSummary(BaseModel):
+    phone: str
+    name: str | None
+    updated_at: datetime
+
+
+class Conversation(ConversationSummary):
+    messages: list[Message]

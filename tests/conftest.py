@@ -18,7 +18,7 @@ def anyio_backend():
 @pytest.fixture
 async def db():
     """A fresh database per test, dropped at the end."""
-    client = AsyncMongoClient(config.MONGO_URL, serverSelectionTimeoutMS=2000)
+    client = AsyncMongoClient(config.MONGO_URL, serverSelectionTimeoutMS=2000, tz_aware=True)
     database = client[f"test_{uuid4().hex}"]
     await create_indexes(database)
     yield database
