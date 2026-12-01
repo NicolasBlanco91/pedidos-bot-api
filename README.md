@@ -1,6 +1,6 @@
 # pedidos-bot-api
 
-![tests](https://github.com/USUARIO/pedidos-bot-api/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/NicolasBlanco91/pedidos-bot-api/actions/workflows/tests.yml/badge.svg)
 
 API en **Python + FastAPI** que recibe mensajes de un bot de WhatsApp por **webhook**, detecta qué quiere el cliente (saludo, precio, pedido o estado), guarda las conversaciones y los pedidos en **MongoDB** y expone endpoints para consultarlos y cambiar el estado de los pedidos. Todo corre con **Docker Compose**.
 
