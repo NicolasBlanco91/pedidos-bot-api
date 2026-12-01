@@ -1,0 +1,41 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      # "mongo" is the service name below: Compose resolves it inside its private network.
+      MONGO_URL: mongodb://mongo:27017
+      DB_NAME: pedidos
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  mongo:
+    image: mongo:7
+    ports:
+      # Bound to 127.0.0.1 so this auth-less Mongo is reachable only from this PC (used by local pytest).
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Optional web UI to browse the data. Start it with: docker compose --profile dev up
+  # Opens at http://localhost:8081 with the image's default login admin / pass (local only, dev data).
+  mongo-express:
+    image: mongo-express:1.0.2
+    profiles: ["dev"]
+    ports:
+      - "127.0.0.1:8081:8081"
+    environment:
+      ME_CONFIG_MONGODB_URL: mongodb://mongo:27017
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+volumes:
+  mongo_data:
