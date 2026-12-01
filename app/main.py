@@ -28,7 +28,7 @@ app.include_router(conversations.router)
 app.include_router(orders.router)
 
 
-@app.get("/health")
+@app.get("/health", tags=["health"])
 async def health():
     try:
         await app.state.db.command("ping")
